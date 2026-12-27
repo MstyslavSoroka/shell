@@ -41,6 +41,14 @@ Searcher {
                 enabled: true,
                 dangerous: false
             });
+            actions.push({
+                name: Tr.tr("Update"),
+                description: Tr.tr("Sync fork with upstream and deploy custom files"),
+                icon: "system_update_alt",
+                command: ["foot", "--hold", "sh", "-c", "\"$HOME/Projects/caelestia-shell/scripts/update-caelestia.sh\""],
+                enabled: true,
+                dangerous: false
+            });
             return actions;
         }
 
