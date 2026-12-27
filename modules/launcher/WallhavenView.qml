@@ -223,6 +223,92 @@ Item {
             }
         }
 
+        // Aspect ratio & minimum resolution filter bar
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
+
+            StyledText {
+                text: Tr.tr("Ratio")
+                font: Tokens.font.label.small
+                color: Colours.palette.m3onSurfaceVariant
+            }
+
+            RowLayout {
+                spacing: Tokens.spacing.extraSmall
+
+                Repeater {
+                    model: [
+                        { id: "", label: Tr.tr("Any") },
+                        { id: "16x9", label: "16:9" },
+                        { id: "16x10", label: "16:10" },
+                        { id: "21x9", label: "21:9" }
+                    ]
+
+                    delegate: TextButton {
+                        required property var modelData
+
+                        text: modelData.label
+                        type: TextButton.Tonal
+                        isToggle: true
+                        checked: Wallhaven.ratios === modelData.id
+                        radius: Tokens.rounding.full
+                        horizontalPadding: Tokens.padding.small
+                        verticalPadding: Tokens.padding.extraSmall / 2
+                        font: Tokens.font.label.small
+                        onClicked: {
+                            if (Wallhaven.ratios !== modelData.id) {
+                                Wallhaven.ratios = modelData.id;
+                                Wallhaven.search(root.extractQuery(), true);
+                            }
+                        }
+                    }
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            StyledText {
+                text: Tr.tr("Min res")
+                font: Tokens.font.label.small
+                color: Colours.palette.m3onSurfaceVariant
+            }
+
+            RowLayout {
+                spacing: Tokens.spacing.extraSmall
+
+                Repeater {
+                    model: [
+                        { id: "", label: Tr.tr("Any") },
+                        { id: "1920x1080", label: "1080p+" },
+                        { id: "2560x1440", label: "1440p+" },
+                        { id: "3840x2160", label: "4K" }
+                    ]
+
+                    delegate: TextButton {
+                        required property var modelData
+
+                        text: modelData.label
+                        type: TextButton.Tonal
+                        isToggle: true
+                        checked: Wallhaven.atleast === modelData.id
+                        radius: Tokens.rounding.full
+                        horizontalPadding: Tokens.padding.small
+                        verticalPadding: Tokens.padding.extraSmall / 2
+                        font: Tokens.font.label.small
+                        onClicked: {
+                            if (Wallhaven.atleast !== modelData.id) {
+                                Wallhaven.atleast = modelData.id;
+                                Wallhaven.search(root.extractQuery(), true);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Main grid area
         Item {
             Layout.fillWidth: true
@@ -533,6 +619,15 @@ Item {
                             }
                         }
                     }
+                }
+
+                IconButton {
+                    icon: "delete"
+                    type: IconButton.Tonal
+                    radius: Tokens.rounding.full
+                    visible: previewOverlay.isDownloaded
+                    disabled: !root.previewItem || previewOverlay.isDownloading
+                    onClicked: Wallhaven.deleteWallpaper(root.previewItem)
                 }
 
                 IconTextButton {

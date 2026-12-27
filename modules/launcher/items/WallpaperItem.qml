@@ -1,11 +1,15 @@
 import QtQuick
+import Caelestia
 import Caelestia.Config
+import Caelestia.I18n
 import Caelestia.Models
 import Caelestia.Multimedia
 import Caelestia.State
 import qs.components
+import qs.components.controls
 import qs.components.effects
 import qs.services
+import qs.utils
 
 Item {
     id: root
@@ -70,6 +74,32 @@ Item {
             anchors.fill: parent
             source: root.modelData.path
             playing: (root.PathView.isCurrentItem && PersistentState.wallpaperPlaying) || stateLayer.containsMouse
+        }
+
+        IconButton {
+            id: deleteBtn
+
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: Tokens.padding.small
+            icon: "delete"
+            type: IconButton.Tonal
+            radius: Tokens.rounding.full
+            opacity: root.PathView.isCurrentItem && (stateLayer.containsMouse || deleteBtn.hovered) ? 1 : 0
+            visible: opacity > 0
+            onClicked: {
+                const path = root.modelData.path;
+                if (CUtils.deleteFile(Qt.resolvedUrl(path)))
+                    Toaster.toast(Tr.tr("Wallpaper deleted"), Tr.tr("Removed %1").arg(Paths.shortenHome(path)), "delete", Toast.Info);
+                else
+                    Toaster.toast(Tr.tr("Delete failed"), Tr.tr("Could not remove %1").arg(Paths.shortenHome(path)), "error", Toast.Error);
+            }
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
         }
     }
 

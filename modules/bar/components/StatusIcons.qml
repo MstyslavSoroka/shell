@@ -61,7 +61,7 @@ StyledRect {
             model: ScriptModel {
                 id: model
 
-                values: root.Config.bar.statusIcons.values.filter(e => e.enabled)
+                values: root.Config.bar.statusIcons.values.filter(e => e.enabled && e.id !== "battery")
             }
 
             DelegateChooser {
@@ -130,14 +130,6 @@ StyledRect {
                     roleValue: "bluetooth"
                     delegate: EntryWrapper {
                         BluetoothStatus {
-                            colour: root.colour
-                        }
-                    }
-                }
-                DelegateChoice {
-                    roleValue: "battery"
-                    delegate: EntryWrapper {
-                        BatteryStatus {
                             colour: root.colour
                         }
                     }

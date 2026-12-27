@@ -29,6 +29,8 @@ Singleton {
     property string sorting: "toplist"
     property string categories: "111"
     property string purity: "100"
+    property string ratios: ""
+    property string atleast: ""
     property string apiKey: Quickshell.env("WALLHAVEN_API_KEY") || ""
 
     property var downloadingIds: ({})
@@ -163,6 +165,10 @@ Singleton {
         params.push(`purity=${encodeURIComponent(purity)}`);
         params.push(`page=${page}`);
 
+        if (ratios)
+            params.push(`ratios=${encodeURIComponent(ratios)}`);
+        if (atleast)
+            params.push(`atleast=${encodeURIComponent(atleast)}`);
         if (apiKey)
             params.push(`apikey=${encodeURIComponent(apiKey)}`);
 
@@ -270,6 +276,38 @@ Singleton {
         });
         if (proc)
             proc.running = true;
+    }
+
+    function deleteWallpaper(item: var): bool {
+        if (!item || !item.id)
+            return false;
+
+        const dest = localPathFor(item);
+        const ok = CUtils.deleteFile(Qt.resolvedUrl(dest));
+        if (ok) {
+            const nextDl = Object.assign({}, downloadedPaths);
+            delete nextDl[item.id];
+            downloadedPaths = nextDl;
+
+            const nextLocal = Object.assign({}, localWallpaperSet);
+            delete nextLocal[dest];
+            localWallpaperSet = nextLocal;
+
+            Toaster.toast(
+                Tr.tr("Wallpaper deleted"),
+                Tr.tr("Removed %1").arg(Paths.shortenHome(dest)),
+                "delete",
+                Toast.Info
+            );
+        } else {
+            Toaster.toast(
+                Tr.tr("Delete failed"),
+                Tr.tr("Could not remove %1").arg(Paths.shortenHome(dest)),
+                "error",
+                Toast.Error
+            );
+        }
+        return ok;
     }
 
     FileView {

@@ -131,12 +131,6 @@ Item {
                 }
             }
         }
-
-        WrappedLoader {
-            Layout.fillWidth: false
-            active: UPower.displayDevice.isLaptopBattery && Config.dashboard.performance.showBattery
-            sourceComponent: BatteryTank {}
-        }
     }
 
     component WrappedLoader: Loader {

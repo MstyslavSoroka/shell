@@ -33,6 +33,14 @@ Searcher {
                 enabled: true,
                 dangerous: false
             });
+            actions.push({
+                name: Tr.tr("Kill process"),
+                description: Tr.tr("Search running processes and terminate them"),
+                icon: "cancel",
+                command: ["autocomplete", "kill"],
+                enabled: true,
+                dangerous: false
+            });
             return actions;
         }
 
