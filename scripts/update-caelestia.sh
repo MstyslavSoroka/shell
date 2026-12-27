@@ -22,18 +22,30 @@ FILES=(
 
 cd "$REPO_DIR"
 
-if [[ "${1:-}" != "--no-sync" ]]; then
+if [[ "${1:-}" == "--sync" ]]; then
+    if [[ -n "$(git status --porcelain)" ]]; then
+        echo "==> Error: working tree is not clean. Commit, stash, or abort any pending merge first."
+        exit 1
+    fi
+
     echo "==> Fetching upstream/main..."
     git fetch upstream
 
-    echo "==> Merging upstream/main into $(git branch --show-current)..."
-    git merge upstream/main
+    BRANCH="$(git branch --show-current)"
+    echo "==> Merging upstream/main into $BRANCH..."
+    if ! git merge upstream/main; then
+        echo "==> Merge conflict detected! Aborting merge so your repo stays clean."
+        git merge --abort
+        exit 1
+    fi
 
     echo "==> Pushing to origin..."
-    git push origin "$(git branch --show-current)"
+    git push origin "$BRANCH"
+else
+    echo "==> Deploying custom files from $REPO_DIR to $TARGET_DIR (pass --sync to also merge upstream/main)..."
 fi
 
-echo "==> Deploying ${#FILES[@]} custom files to $TARGET_DIR..."
+echo "==> Installing ${#FILES[@]} custom files to $TARGET_DIR..."
 for f in "${FILES[@]}"; do
     sudo install -Dm644 "$REPO_DIR/$f" "$TARGET_DIR/$f"
 done
